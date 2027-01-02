@@ -12,13 +12,14 @@ import (
 
 // Status describes a registered or recorded migration.
 type Status struct {
-	Name       string
-	Applied    bool      // the database has a record
-	Batch      int       // batch it was applied in; 0 also marks baselined rows, -1 repeatable ones
-	AppliedAt  time.Time // zero when not applied
-	Registered bool      // the current collection contains the migration
-	Repeatable bool
-	Drifted    bool // declaration checksum differs from the record
+	Name            string
+	Applied         bool      // the database has a record
+	Batch           int       // batch it was applied in; 0 also marks baselined rows, -1 repeatable ones
+	AppliedAt       time.Time // zero when not applied
+	Registered      bool      // the current collection contains the migration
+	Repeatable      bool
+	Drifted         bool // declaration checksum differs from the record
+	ChecksumMissing bool // the applied record contains no checksum
 }
 
 // Status returns registered and recorded migrations in name order.
@@ -41,6 +42,7 @@ func (m *Migrator) Status(ctx context.Context) ([]Status, error) {
 		if r, ok := byVersion[mig.name]; ok {
 			st.Applied = true
 			st.Batch = r.batch
+			st.ChecksumMissing = strings.TrimSpace(r.checksum) == ""
 			st.AppliedAt, _ = time.Parse(appliedAtFormat, r.appliedAt)
 			if sum := strings.TrimSpace(r.checksum); sum != "" {
 				if cur, err := mig.checksum(m.d); err == nil && cur != sum {
@@ -55,7 +57,7 @@ func (m *Migrator) Status(ctx context.Context) ([]Status, error) {
 		if seen[r.version] {
 			continue
 		}
-		st := Status{Name: r.version, Applied: true, Batch: r.batch, Repeatable: r.batch == repeatableBatch}
+		st := Status{ChecksumMissing: strings.TrimSpace(r.checksum) == "", Name: r.version, Applied: true, Batch: r.batch, Repeatable: r.batch == repeatableBatch}
 		st.AppliedAt, _ = time.Parse(appliedAtFormat, r.appliedAt)
 		out = append(out, st)
 	}

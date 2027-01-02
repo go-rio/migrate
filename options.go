@@ -56,6 +56,12 @@ func WithStrictChecksum() Option {
 	return func(cfg *config) { cfg.strictChecksum = true }
 }
 
+// WithRequiredChecksums makes Up reject versioned records without a checksum
+// with ErrChecksumMismatch. By default legacy records are exempt from verification.
+func WithRequiredChecksums() Option {
+	return func(cfg *config) { cfg.requireChecksums = true }
+}
+
 // WithLogger sets the progress logger; the default discards logs and New
 // rejects nil.
 func WithLogger(l *slog.Logger) Option {
@@ -69,14 +75,15 @@ func WithClock(c Clock) Option {
 }
 
 type config struct {
-	collection     *Collection
-	table          string
-	lock           bool
-	lockTimeout    time.Duration
-	strictChecksum bool
-	safety         SafetyLevel
-	logger         *slog.Logger
-	clock          Clock
+	collection       *Collection
+	table            string
+	lock             bool
+	lockTimeout      time.Duration
+	strictChecksum   bool
+	requireChecksums bool
+	safety           SafetyLevel
+	logger           *slog.Logger
+	clock            Clock
 }
 
 func defaultConfig() config {

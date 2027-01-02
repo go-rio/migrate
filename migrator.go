@@ -362,6 +362,10 @@ func (m *Migrator) loadState(ctx context.Context, db DB) ([]record, error) {
 	if _, err := db.ExecContext(ctx, m.d.ensureTableSQL(m.cfg.table)); err != nil {
 		return nil, fmt.Errorf("migrate: create records table: %w", err)
 	}
+	return m.readRecords(ctx, db)
+}
+
+func (m *Migrator) readRecords(ctx context.Context, db DB) ([]record, error) {
 	rows, err := db.QueryContext(ctx, fmt.Sprintf(
 		"SELECT version, batch, checksum, applied_at FROM %s ORDER BY version", m.d.quoteIdent(m.cfg.table)))
 	if err != nil {
@@ -391,7 +395,13 @@ func (m *Migrator) loadState(ctx context.Context, db DB) ([]record, error) {
 // mode. Repeatables and legacy records without checksums are skipped.
 func (m *Migrator) verifyChecksums(recs []record) error {
 	for _, r := range recs {
-		if r.batch == repeatableBatch || strings.TrimSpace(r.checksum) == "" {
+		if r.batch == repeatableBatch {
+			continue
+		}
+		if strings.TrimSpace(r.checksum) == "" {
+			if m.cfg.requireChecksums {
+				return fmt.Errorf("%w: migration %q has no recorded checksum", ErrChecksumMismatch, r.version)
+			}
 			continue
 		}
 		mig := m.cfg.collection.get(r.version)

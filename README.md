@@ -454,3 +454,26 @@ Thanks to everyone who has [contributed](https://github.com/go-rio/migrate/graph
 
 go-rio/migrate is released under the [MIT License](LICENSE), © 2026-now
 TreeNewBee.
+
+### Reconciling a reviewed records table
+
+After consolidating migrations, verify that the live schema already matches
+the declarations. `Reconcile` runs no migration bodies. It applies only the
+listed changes in one transaction under the configured migration lock on
+PostgreSQL, SQLite and MySQL (use a transactional records table). ClickHouse
+returns `errors.ErrUnsupported`.
+
+```go
+err := m.Reconcile(ctx, migrate.RecordChanges{
+    Forget:   []string{"20261004_old_patch"},
+    Baseline: []string{"20261001_consolidated"},
+    Accept:   []string{"20260930_schema"},
+})
+```
+
+Forget removes only unregistered applied records. Baseline records pending
+versioned migrations with their checksums in batch zero. Accept refreshes
+checksums of applied versioned migrations. Repeated names and inconsistent
+states fail the whole operation. `Status.ChecksumMissing` distinguishes
+legacy blanks from a known checksum. Use `WithRequiredChecksums()` alongside
+`WithStrictChecksum()` to make `Up` reject both missing and changed checksums.
