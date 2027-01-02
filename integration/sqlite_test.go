@@ -654,3 +654,4 @@ func TestSQLiteCollation(t *testing.T) {
 		t.Fatal("a NOCASE unique index should reject a case-variant duplicate")
 	}
 }
+func TestSQLiteReconcile(t *testing.T) { runReconcile(t, openSQLite(t), migrate.SQLite) }

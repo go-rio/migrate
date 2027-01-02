@@ -368,3 +368,34 @@ func insertChildFirst(t *testing.T, db *sql.DB) {
 		t.Fatal("an orphan must still fail when its statement commits")
 	}
 }
+
+func runReconcile(t *testing.T, db *sql.DB, dialect migrate.Dialect) {
+	ctx := t.Context()
+	dropAll(t, db)
+	c := migrate.NewCollection()
+	c.Add("a", func(s *migrate.Schema) { s.Exec("SELECT 1") })
+	c.Add("b", func(s *migrate.Schema) { s.Exec("SELECT 2") })
+	c.Add("c", func(s *migrate.Schema) { s.Exec("SELECT 3") })
+	m, err := migrate.New(db, dialect, migrate.WithCollection(c), migrate.WithStrictChecksum(), migrate.WithRequiredChecksums())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = m.Baseline(ctx, "b"); err != nil {
+		t.Fatal(err)
+	}
+	mustExec(t, db, "UPDATE schema_migrations SET checksum = '' WHERE version = 'a'")
+	mustExec(t, db, "UPDATE schema_migrations SET version = 'old' WHERE version = 'b'")
+	if err = m.Up(ctx); !errors.Is(err, migrate.ErrChecksumMismatch) {
+		t.Fatalf("missing sum: %v", err)
+	}
+	if err = m.Reconcile(ctx, migrate.RecordChanges{Forget: []string{"old"}, Baseline: []string{"b"}, Accept: []string{"a"}}); err != nil {
+		t.Fatal(err)
+	}
+	st, err := m.Status(ctx)
+	if err != nil || len(st) != 3 || !st[0].Applied || !st[1].Applied || st[0].ChecksumMissing || st[1].ChecksumMissing || st[0].Drifted || st[1].Drifted || st[2].Applied {
+		t.Fatalf("unexpected reconciled status: %+v %v", st, err)
+	}
+	if err = m.Up(ctx); err != nil {
+		t.Fatal(err)
+	}
+}

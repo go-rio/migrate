@@ -57,3 +57,4 @@ func TestMySQLDescIndex(t *testing.T) {
 		t.Fatalf("index columns = %v, want created_at descending and id ascending", got)
 	}
 }
+func TestMySQLReconcile(t *testing.T) { runReconcile(t, openMySQL(t), migrate.MySQL) }

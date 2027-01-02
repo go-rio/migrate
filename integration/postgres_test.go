@@ -434,3 +434,4 @@ func TestPostgresCollation(t *testing.T) {
 		t.Fatalf("email collation = %q, %v", collation, err)
 	}
 }
+func TestPostgresReconcile(t *testing.T) { runReconcile(t, openPostgres(t), migrate.Postgres) }
