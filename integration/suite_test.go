@@ -376,7 +376,7 @@ func runReconcile(t *testing.T, db *sql.DB, dialect migrate.Dialect) {
 	c.Add("a", func(s *migrate.Schema) { s.Exec("SELECT 1") })
 	c.Add("b", func(s *migrate.Schema) { s.Exec("SELECT 2") })
 	c.Add("c", func(s *migrate.Schema) { s.Exec("SELECT 3") })
-	m, err := migrate.New(db, dialect, migrate.WithCollection(c), migrate.WithStrictChecksum(), migrate.WithRequiredChecksums())
+	m, err := migrate.New(db, dialect, migrate.WithCollection(c), migrate.WithStrictChecksum())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -392,7 +392,7 @@ func runReconcile(t *testing.T, db *sql.DB, dialect migrate.Dialect) {
 		t.Fatal(err)
 	}
 	st, err := m.Status(ctx)
-	if err != nil || len(st) != 3 || !st[0].Applied || !st[1].Applied || st[0].ChecksumMissing || st[1].ChecksumMissing || st[0].Drifted || st[1].Drifted || st[2].Applied {
+	if err != nil || len(st) != 3 || !st[0].Applied || !st[1].Applied || st[0].Drifted || st[1].Drifted || st[2].Applied {
 		t.Fatalf("unexpected reconciled status: %+v %v", st, err)
 	}
 	if err = m.Up(ctx); err != nil {

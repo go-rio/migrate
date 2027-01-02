@@ -474,6 +474,7 @@ err := m.Reconcile(ctx, migrate.RecordChanges{
 Forget removes only unregistered applied records. Baseline records pending
 versioned migrations with their checksums in batch zero. Accept refreshes
 checksums of applied versioned migrations. Repeated names and inconsistent
-states fail the whole operation. `Status.ChecksumMissing` distinguishes
-legacy blanks from a known checksum. Use `WithRequiredChecksums()` alongside
-`WithStrictChecksum()` to make `Up` reject both missing and changed checksums.
+states fail the whole operation.
+
+A blank checksum on a registered versioned migration counts as drift.
+`WithStrictChecksum()` rejects it before applying pending migrations.

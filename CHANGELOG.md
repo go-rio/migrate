@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-02
+
+### Changed
+
+- A blank checksum now counts as drift for registered migrations. `WithStrictChecksum` rejects it on versioned records.
+- Removed `WithRequiredChecksums` and `Status.ChecksumMissing`. Use strict checksums and `Status.Drifted` directly.
+
 ## [0.15.0] - 2027-01-02
 
 ### Added
@@ -311,7 +318,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   offline dry-run plans, checksums, session advisory locks, batch rollbacks,
   `Baseline`, `Repair`, and no third-party dependencies.
 
-[Unreleased]: https://github.com/go-rio/migrate/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/go-rio/migrate/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/go-rio/migrate/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/go-rio/migrate/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/go-rio/migrate/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/go-rio/migrate/compare/v0.12.1...v0.13.0

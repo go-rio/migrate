@@ -392,16 +392,10 @@ func (m *Migrator) readRecords(ctx context.Context, db DB) ([]record, error) {
 }
 
 // verifyChecksums warns on changed versioned migrations or fails in strict
-// mode. Repeatables and legacy records without checksums are skipped.
+// mode. Repeatables schedule their own rerun.
 func (m *Migrator) verifyChecksums(recs []record) error {
 	for _, r := range recs {
 		if r.batch == repeatableBatch {
-			continue
-		}
-		if strings.TrimSpace(r.checksum) == "" {
-			if m.cfg.requireChecksums {
-				return fmt.Errorf("%w: migration %q has no recorded checksum", ErrChecksumMismatch, r.version)
-			}
 			continue
 		}
 		mig := m.cfg.collection.get(r.version)

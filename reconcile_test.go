@@ -10,12 +10,12 @@ func TestReconcile(t *testing.T) {
 	for _, fail := range []bool{false, true} {
 		f := newFakeDB()
 		f.setRecords(record{version: "archived", batch: 1}, record{version: "001_users", batch: 3})
-		m := testMigrator(t, f, Postgres, twoTables(), WithRequiredChecksums())
+		m := testMigrator(t, f, Postgres, twoTables(), WithStrictChecksum())
 		if err := m.Up(t.Context()); !errors.Is(err, ErrChecksumMismatch) {
 			t.Fatal(err)
 		}
 		statuses, err := m.Status(t.Context())
-		if err != nil || !statuses[0].ChecksumMissing || statuses[1].ChecksumMissing || !statuses[2].ChecksumMissing {
+		if err != nil || !statuses[0].Drifted || statuses[1].Drifted {
 			t.Fatalf("status %+v: %v", statuses, err)
 		}
 		fault := errors.New("write failed")
